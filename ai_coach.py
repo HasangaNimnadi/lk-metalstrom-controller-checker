@@ -4,7 +4,7 @@ from google import genai
 
 def analyze_controller_telemetry(api_key: str, telemetry: dict, aircraft_name: str, aircraft_info: dict) -> str:
     """Uses Gemini to analyze controller measurements and recommend Metalstorm settings."""
-    client = genai.Client(vertexai=True, api_key=api_key)
+    client = genai.Client(api_key=api_key)
 
     prompt = f"""
 You are an elite PC flight-sim hardware engineer and competitive Metalstorm coach.
