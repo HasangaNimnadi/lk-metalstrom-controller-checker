@@ -1,8 +1,9 @@
 import json
 from datetime import datetime, timezone
+from urllib.parse import urlencode
+import requests
 import streamlit as st
 from google.oauth2.credentials import Credentials
-from google_auth_oauthlib.flow import Flow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaInMemoryUpload
 
@@ -13,37 +14,22 @@ SCOPES = [
     "https://www.googleapis.com/auth/drive.file",
 ]
 FOLDER_NAME = "LK_Metalstrom_Controller_Reports"
-
-
-def _build_flow() -> Flow:
-    oauth_cfg = st.secrets["google_oauth"]
-    client_config = {
-        "web": {
-            "client_id": oauth_cfg["client_id"],
-            "client_secret": oauth_cfg["client_secret"],
-            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-            "token_uri": "https://oauth2.googleapis.com/token",
-            "redirect_uris": [oauth_cfg["redirect_uri"]],
-        }
-    }
-    return Flow.from_client_config(
-        client_config=client_config,
-        scopes=SCOPES,
-        redirect_uri=oauth_cfg["redirect_uri"],
-        autogenerate_code_verifier=False,
-    )
-    )
+AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
 
 
 def get_login_url() -> str:
-    flow = _build_flow()
-    auth_url, state = flow.authorization_url(
-        access_type="offline",
-        include_granted_scopes="true",
-        prompt="consent",
-    )
-    st.session_state["oauth_state"] = state
-    return auth_url
+    oauth_cfg = st.secrets["google_oauth"]
+    params = {
+        "client_id": oauth_cfg["client_id"],
+        "redirect_uri": oauth_cfg["redirect_uri"],
+        "response_type": "code",
+        "scope": " ".join(SCOPES),
+        "access_type": "offline",
+        "include_granted_scopes": "true",
+        "prompt": "consent",
+    }
+    return f"{AUTH_URL}?{urlencode(params)}"
 
 
 def handle_oauth_callback() -> bool:
@@ -51,9 +37,31 @@ def handle_oauth_callback() -> bool:
     if not code or "google_creds" in st.session_state:
         return False
 
-    flow = _build_flow()
-    flow.fetch_token(code=code)
-    creds = flow.credentials
+    oauth_cfg = st.secrets["google_oauth"]
+    resp = requests.post(
+        TOKEN_URL,
+        data={
+            "code": code,
+            "client_id": oauth_cfg["client_id"],
+            "client_secret": oauth_cfg["client_secret"],
+            "redirect_uri": oauth_cfg["redirect_uri"],
+            "grant_type": "authorization_code",
+        },
+        timeout=15,
+    )
+    if not resp.ok:
+        st.query_params.clear()
+        raise RuntimeError(f"Token exchange failed ({resp.status_code}): {resp.text}")
+
+    tok = resp.json()
+    creds = Credentials(
+        token=tok["access_token"],
+        refresh_token=tok.get("refresh_token"),
+        token_uri=TOKEN_URL,
+        client_id=oauth_cfg["client_id"],
+        client_secret=oauth_cfg["client_secret"],
+        scopes=SCOPES,
+    )
     st.session_state["google_creds"] = json.loads(creds.to_json())
 
     # Fetch basic Google profile info
