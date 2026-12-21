@@ -30,6 +30,8 @@ def _build_flow() -> Flow:
         client_config=client_config,
         scopes=SCOPES,
         redirect_uri=oauth_cfg["redirect_uri"],
+        autogenerate_code_verifier=False,
+    )
     )
 
 
