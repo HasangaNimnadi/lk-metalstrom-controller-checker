@@ -5,345 +5,385 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <style>
   :root {
-    --bg: #070d18;
-    --card: #0e182b;
-    --border: #1e3557;
-    --cyan: #00f5ff;
-    --magenta: #ff2e97;
-    --amber: #ffb800;
-    --green: #00ff88;
-    --text: #e6f1ff;
-    --muted: #8aa4c8;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-soft: #eff6ff;
+    --green: #059669;
+    --green-soft: #ecfdf5;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --rose: #e11d48;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   }
-  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
-  .top-bar {
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-    background: linear-gradient(135deg, #0d1b33, #171230);
-    border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px;
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 4px 2px; overflow: hidden; }
+
+  /* Compact top bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px 16px; margin-bottom: 10px; box-shadow: var(--shadow);
   }
-  .badge {
-    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-    background: rgba(0,245,255,0.12); border: 1px solid var(--cyan); color: var(--cyan);
+  .controller-info { display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
+  .dot.connected { background: var(--green); box-shadow: 0 0 0 4px rgba(5,150,105,0.18); }
+  .title-main { font-size: 14px; font-weight: 700; color: var(--text); }
+  .title-sub { font-size: 12px; color: var(--muted); }
+
+  .pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+    background: var(--blue-soft); color: var(--blue); border: 1px solid #dbeafe;
   }
-  .badge.warn { background: rgba(255,184,0,0.12); border-color: var(--amber); color: var(--amber); }
-  .badge.ok { background: rgba(0,255,136,0.12); border-color: var(--green); color: var(--green); }
-  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .tab-btn {
-    background: var(--card); color: var(--muted); border: 1px solid var(--border);
-    padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;
+  .pill.ok { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+  .pill.warn { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
   }
-  .tab-btn.active {
-    background: linear-gradient(135deg, rgba(0,245,255,0.22), rgba(255,46,151,0.22));
-    color: #fff; border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,245,255,0.25);
+  .btn:hover { background: #f1f5f9; }
+  .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn.primary:hover { background: #1d4ed8; }
+  .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* Segmented navigation */
+  .nav {
+    display: inline-flex; gap: 4px; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 10px;
   }
-  .panel { display: none; }
+  .nav-btn {
+    border: none; background: transparent; color: #475569; padding: 7px 14px;
+    border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .nav-btn.active {
+    background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+
+  .panel { display: none; height: 445px; }
   .panel.active { display: block; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 12px; height: 100%; }
+  .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; height: 100%; }
+
   .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column;
   }
-  .card h3 { margin: 0 0 10px 0; font-size: 15px; color: var(--cyan); letter-spacing: 0.5px; }
-  canvas { background: #050a12; border: 1px solid #1b2f4d; border-radius: 10px; width: 100%; display: block; }
-  .metric-row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
-  .val { font-family: monospace; color: var(--green); font-weight: 700; }
-  .bar-bg { background: #07101f; height: 14px; border-radius: 7px; overflow: hidden; margin: 6px 0; border: 1px solid var(--border); }
-  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--magenta)); transition: width 0.03s linear; }
-  .btn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
-  .gp-btn {
-    background: #091324; border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px;
-    text-align: center; font-size: 11px; color: var(--muted); transition: 0.05s;
+  .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .card-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+  .card-hint { font-size: 11.5px; color: var(--muted); }
+
+  canvas {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; display: block;
   }
-  .gp-btn.pressed {
-    background: var(--magenta); color: #fff; border-color: #fff; box-shadow: 0 0 12px var(--magenta); font-weight: 700;
+  .stick-wrap { display: flex; justify-content: center; margin: 4px 0 8px 0; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 5px 0; border-bottom: 1px solid #f1f5f9;
   }
-  .action-btn {
-    background: linear-gradient(135deg, #00c6ff, #0072ff); color: #fff; border: none;
-    padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin: 4px 4px 4px 0;
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-val { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .bar-track { background: #e2e8f0; height: 10px; border-radius: 999px; overflow: hidden; margin: 5px 0 10px 0; }
+  .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #2563eb); transition: width 0.03s linear; }
+  .bar-fill.green { background: linear-gradient(90deg, #10b981, #059669); }
+
+  .btn-matrix { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 6px; }
+  .gp-key {
+    background: #f8fafc; border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 2px; text-align: center; font-size: 11px; font-weight: 600; color: var(--muted);
   }
-  .action-btn.pink { background: linear-gradient(135deg, #ff2e97, #ff6b00); }
-  .action-btn.green { background: linear-gradient(135deg, #00c853, #00e676); color: #04130a; }
-  label { font-size: 12px; color: var(--muted); display: block; margin-top: 8px; }
-  input[type=range], select { width: 100%; margin-top: 4px; }
-  textarea {
-    width: 100%; height: 90px; background: #050a12; color: var(--green); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px; font-family: monospace; font-size: 11px; margin-top: 8px;
+  .gp-key.pressed { background: var(--blue); color: #fff; border-color: var(--blue); transform: scale(0.96); }
+
+  .control-group { margin-top: 8px; }
+  .control-group label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
+  input[type=range], select {
+    width: 100%; margin-top: 4px; accent-color: var(--blue); padding: 5px;
+    border-radius: 8px; border: 1px solid var(--border); background: #fff;
   }
+  .toast {
+    position: fixed; bottom: 12px; right: 16px; background: #0f172a; color: #fff;
+    padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <div>
-    <div style="font-weight:800;font-size:16px;color:#fff;">🎮 LIVE TELEMETRY HUD — <span id="jetName" style="color:var(--amber);"></span></div>
-    <div id="gpName" style="font-size:12px;color:var(--muted);">Connect Xbox / PS5 / Switch controller & press any button...</div>
+<div class="topbar">
+  <div class="controller-info">
+    <div id="connDot" class="dot"></div>
+    <div>
+      <div class="title-main" id="gpName">Waiting for controller — press any button</div>
+      <div class="title-sub">Active Jet: <strong id="jetName" style="color:var(--blue);"></strong> • Works with Xbox, PS5 & Switch</div>
+    </div>
   </div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-    <span id="statusBadge" class="badge warn">WAITING FOR CONTROLLER</span>
-    <span id="pollBadge" class="badge">0 Hz (0.0 ms)</span>
-    <button class="action-btn green" onclick="exportSnapshot()">📋 Copy Telemetry JSON</button>
+  <div class="pill-row">
+    <span id="pollPill" class="pill">0 Hz</span>
+    <span id="healthPill" class="pill warn">Not Tested</span>
+    <button class="btn primary" onclick="copyTelemetry()">📋 Copy Snapshot for AI & Drive</button>
   </div>
 </div>
 
-<div class="tabs">
-  <button class="tab-btn active" onclick="openTab('tab-sticks', this)">🕹️ Sticks, Circularity & Triggers</button>
-  <button class="tab-btn" onclick="openTab('tab-curves', this)">📈 Action Curves, Gyro & Vibration</button>
-  <button class="tab-btn" onclick="openTab('tab-buttons', this)">🔘 Buttons, M-Key & Latency</button>
-  <button class="tab-btn" onclick="openTab('tab-aim', this)">🎯 Metalstorm Aim & Assist Trainer</button>
-  <button class="tab-btn" onclick="openTab('tab-flight', this)">✈️ Flight Accuracy Ground</button>
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('t-overview', this)">Sticks & Triggers</button>
+  <button class="nav-btn" onclick="switchTab('t-curves', this)">Curves, Vibration & Gyro</button>
+  <button class="nav-btn" onclick="switchTab('t-buttons', this)">Buttons, M-Key & Reaction</button>
+  <button class="nav-btn" onclick="switchTab('t-aim', this)">Aim & Assist Trainer</button>
+  <button class="nav-btn" onclick="switchTab('t-flight', this)">Flight Accuracy</button>
 </div>
 
 <!-- TAB 1: STICKS & TRIGGERS -->
-<div id="tab-sticks" class="panel active">
-  <div class="grid">
+<div id="t-overview" class="panel active">
+  <div class="grid-3">
     <div class="card">
-      <h3>LEFT STICK (Pitch / Roll) + Path & Circularity</h3>
-      <canvas id="lsCanvas" width="280" height="280"></canvas>
-      <div class="metric-row"><span>X / Y Axis</span><span id="lsXY" class="val">0.000 / 0.000</span></div>
-      <div class="metric-row"><span>Center Drift</span><span id="lsDrift" class="val">0.000</span></div>
-      <div class="metric-row"><span>Circularity Avg Error</span><span id="lsCircErr" class="val">0.00%</span></div>
-      <button class="action-btn" onclick="resetStickStats()">Reset Paths & Error</button>
+      <div class="card-head">
+        <span class="card-title">Left Stick (Flight)</span>
+        <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="resetSticks()">Reset</button>
+      </div>
+      <div class="stick-wrap"><canvas id="lsCanvas" width="215" height="215"></canvas></div>
+      <div class="stat-row"><span class="stat-label">Position (X / Y)</span><span id="lsXY" class="stat-val">0.00 / 0.00</span></div>
+      <div class="stat-row"><span class="stat-label">Center Drift</span><span id="lsDrift" class="stat-val">0.000</span></div>
+      <div class="stat-row"><span class="stat-label">Circularity Error</span><span id="lsCirc" class="stat-val">Spin stick 360°</span></div>
     </div>
 
     <div class="card">
-      <h3>RIGHT STICK (Camera / Free Look) + Circularity</h3>
-      <canvas id="rsCanvas" width="280" height="280"></canvas>
-      <div class="metric-row"><span>X / Y Axis</span><span id="rsXY" class="val">0.000 / 0.000</span></div>
-      <div class="metric-row"><span>Center Drift</span><span id="rsDrift" class="val">0.000</span></div>
-      <div class="metric-row"><span>Circularity Avg Error</span><span id="rsCircErr" class="val">0.00%</span></div>
+      <div class="card-head">
+        <span class="card-title">Right Stick (Camera)</span>
+        <span class="card-hint">Live trail</span>
+      </div>
+      <div class="stick-wrap"><canvas id="rsCanvas" width="215" height="215"></canvas></div>
+      <div class="stat-row"><span class="stat-label">Position (X / Y)</span><span id="rsXY" class="stat-val">0.00 / 0.00</span></div>
+      <div class="stat-row"><span class="stat-label">Center Drift</span><span id="rsDrift" class="stat-val">0.000</span></div>
+      <div class="stat-row"><span class="stat-label">Circularity Error</span><span id="rsCirc" class="stat-val">Spin stick 360°</span></div>
     </div>
 
     <div class="card">
-      <h3>TRIGGER PRESSURE & POLLING MONITOR</h3>
-      <div class="metric-row"><span>L2 / LT (Airbrake / Decel)</span><span id="l2Val" class="val">0.0%</span></div>
-      <div class="bar-bg"><div id="l2Bar" class="bar-fill"></div></div>
-      <div class="metric-row"><span>R2 / RT (Afterburner / Fire)</span><span id="r2Val" class="val">0.0%</span></div>
-      <div class="bar-bg"><div id="r2Bar" class="bar-fill"></div></div>
-      <h3 style="margin-top:14px;">POLLING INTERVAL GRAPH (ms)</h3>
-      <canvas id="pollCanvas" width="280" height="120"></canvas>
-      <div class="metric-row"><span>Measured Polling Rate</span><span id="pollDetail" class="val">0 Hz</span></div>
-      <div class="metric-row"><span>Jitter (Max - Min ms)</span><span id="jitterDetail" class="val">0.00 ms</span></div>
+      <div class="card-head">
+        <span class="card-title">Triggers & Polling Rate</span>
+        <span class="card-hint">Live pressure</span>
+      </div>
+      <div class="stat-row"><span class="stat-label">L2 / LT (Airbrake)</span><span id="l2Val" class="stat-val">0%</span></div>
+      <div class="bar-track"><div id="l2Bar" class="bar-fill"></div></div>
+      <div class="stat-row"><span class="stat-label">R2 / RT (Afterburner / Fire)</span><span id="r2Val" class="stat-val">0%</span></div>
+      <div class="bar-track"><div id="r2Bar" class="bar-fill green"></div></div>
+      <div class="card-hint" style="margin:6px 0 4px 0;">Response Interval Stability (ms)</div>
+      <canvas id="pollCanvas" width="300" height="120" style="width:100%;"></canvas>
+      <div class="stat-row" style="margin-top:8px;"><span class="stat-label">Polling Rate</span><span id="pollDetail" class="stat-val">0 Hz</span></div>
+      <div class="stat-row"><span class="stat-label">Timing Jitter</span><span id="jitterDetail" class="stat-val">0.0 ms</span></div>
     </div>
   </div>
 </div>
 
-<!-- TAB 2: CURVES, GYRO & VIBRATION -->
-<div id="tab-curves" class="panel">
-  <div class="grid">
+<!-- TAB 2: CURVES, VIBRATION & GYRO -->
+<div id="t-curves" class="panel">
+  <div class="grid-3">
     <div class="card">
-      <h3>ACTION / RESPONSE CURVE TUNER</h3>
-      <canvas id="curveCanvas" width="280" height="220"></canvas>
-      <label>Curve Type
+      <div class="card-head"><span class="card-title">Response Curve Preview</span><span class="card-hint">Move Left Stick</span></div>
+      <canvas id="curveCanvas" width="280" height="175" style="width:100%;"></canvas>
+      <div class="control-group">
+        <label><span>Curve Style</span></label>
         <select id="curveType">
           <option value="linear">Linear (1:1 Raw)</option>
-          <option value="exponential" selected>Exponential (Precision Center)</option>
+          <option value="exponential" selected>Exponential (Fine Aim)</option>
           <option value="scurve">S-Curve (Dogfight Snap)</option>
-          <option value="dynamic">Dynamic (Fast Turn + Fine Aim)</option>
+          <option value="dynamic">Dynamic (Balanced)</option>
         </select>
-      </label>
-      <label>Deadzone: <span id="dzLabel" class="val">0.05</span>
-        <input type="range" id="deadzoneSlider" min="0" max="0.25" step="0.01" value="0.05" />
-      </label>
-      <label>Sensitivity: <span id="sensLabel" class="val">1.10</span>
-        <input type="range" id="sensSlider" min="0.5" max="2.0" step="0.05" value="1.10" />
-      </label>
-    </div>
-
-    <div class="card">
-      <h3>VIBRATION & HAPTICS LAB (METALSTORM FX)</h3>
-      <p style="font-size:12px;color:var(--muted);">Tests dual-rumble motors via Web Gamepad Haptics API (supported on Chrome/Edge with Xbox & PS5).</p>
-      <button class="action-btn" onclick="triggerRumble(1.0, 0.3, 600)">🔥 Afterburner Surge</button>
-      <button class="action-btn pink" onclick="triggerBurst()">🔫 Autocannon Burst</button>
-      <button class="action-btn" onclick="triggerRumble(0.2, 1.0, 400)">🚨 Missile Lock Pulse</button>
-      <button class="action-btn green" onclick="triggerRumble(1.0, 1.0, 1000)">💥 Full Dual-Motor Max</button>
-      <div id="rumbleStatus" style="margin-top:10px;font-size:12px;color:var(--amber);">Ready to test haptics.</div>
-    </div>
-
-    <div class="card">
-      <h3>GYRO / MOTION SENSOR MONITOR</h3>
-      <p style="font-size:12px;color:var(--muted);">Reads browser motion sensors (mobile/tablet/laptop). Note: Wired PS5/Switch gyro on desktop PC requires browser WebHID or Steam Input bridge.</p>
-      <button class="action-btn" onclick="enableGyro()">Enable Gyro Sensor</button>
-      <div class="metric-row"><span>Yaw (Alpha)</span><span id="gyroA" class="val">0.0°</span></div>
-      <div class="metric-row"><span>Pitch (Beta)</span><span id="gyroB" class="val">0.0°</span></div>
-      <div class="metric-row"><span>Roll (Gamma)</span><span id="gyroG" class="val">0.0°</span></div>
-    </div>
-  </div>
-</div>
-
-<!-- TAB 3: BUTTONS, M-KEY & REACTION TIME -->
-<div id="tab-buttons" class="panel">
-  <div class="grid">
-    <div class="card">
-      <h3>ALL BUTTONS & EXTRA PADDLES (M1–M4)</h3>
-      <div id="buttonMatrix" class="btn-grid"></div>
-      <div class="metric-row" style="margin-top:10px;"><span>Keyboard M-Key / Macro Detector</span><span id="mKeyStatus" class="val">Idle (Press 'M')</span></div>
-      <div class="metric-row"><span>M-Key Chatter / Double-Tap Interval</span><span id="mKeyInterval" class="val">-- ms</span></div>
-    </div>
-
-    <div class="card">
-      <h3>MISSILE-LOCK RESPONSE TIME TEST</h3>
-      <p style="font-size:12px;color:var(--muted);">Click Start, wait for the box to flash <b>RED (LOCK!)</b>, then press <b>R2 / A / Cross / Space</b> as fast as possible!</p>
-      <div id="reactBox" style="height:120px;border-radius:10px;background:#0a1628;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;margin-bottom:10px;">
-        PRESS START
       </div>
-      <button class="action-btn pink" onclick="startReactionTest()">⚡ Start Reaction Test</button>
-      <div class="metric-row"><span>Last Reaction Time</span><span id="lastReact" class="val">-- ms</span></div>
-      <div class="metric-row"><span>Average Reaction Time</span><span id="avgReact" class="val">-- ms</span></div>
+      <div class="control-group">
+        <label><span>Deadzone</span><span id="dzLabel">0.05</span></label>
+        <input type="range" id="deadzoneSlider" min="0" max="0.25" step="0.01" value="0.05" />
+      </div>
+      <div class="control-group">
+        <label><span>Sensitivity</span><span id="sensLabel">1.10</span></label>
+        <input type="range" id="sensSlider" min="0.5" max="2.0" step="0.05" value="1.10" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Vibration & Haptics Lab</span><span class="card-hint">Metalstorm FX</span></div>
+      <p class="card-hint" style="margin-top:0;">Test dual-motor rumble effects directly in Chrome or Edge:</p>
+      <div style="display:grid;gap:8px;margin-top:6px;">
+        <button class="btn primary" onclick="triggerRumble(1.0, 0.3, 600)">🔥 Afterburner Surge</button>
+        <button class="btn" onclick="triggerBurst()">🔫 Autocannon Burst (4x)</button>
+        <button class="btn" onclick="triggerRumble(0.2, 1.0, 400)">🚨 Missile Lock Warning</button>
+        <button class="btn success" onclick="triggerRumble(1.0, 1.0, 900)">💥 Max Dual-Motor Check</button>
+      </div>
+      <div id="rumbleStatus" class="card-hint" style="margin-top:14px;">Ready — click any effect above.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Gyro & Motion Sensor</span><span class="card-hint">3-Axis Live</span></div>
+      <p class="card-hint" style="margin-top:0;">Reads browser orientation sensors (tablets, laptops, mobile). Desktop wired PS5/Switch gyro requires Steam Input or WebHID.</p>
+      <button class="btn primary" onclick="enableGyro()" style="width:fit-content;margin-bottom:12px;">Enable Motion Sensor</button>
+      <div class="stat-row"><span class="stat-label">Yaw (Alpha)</span><span id="gyroA" class="stat-val">0.0°</span></div>
+      <div class="stat-row"><span class="stat-label">Pitch (Beta)</span><span id="gyroB" class="stat-val">0.0°</span></div>
+      <div class="stat-row"><span class="stat-label">Roll (Gamma)</span><span id="gyroG" class="stat-val">0.0°</span></div>
     </div>
   </div>
 </div>
 
-<!-- TAB 4: AIM & AIM ASSIST TRAINER -->
-<div id="tab-aim" class="panel">
-  <div class="card">
-    <h3>🎯 METALSTORM AIMING & AIM-ASSISTANCE TRAINING GROUND</h3>
-    <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:8px;">
-      <label style="margin:0;"><input type="checkbox" id="aimAssistToggle" checked /> Enable Aim Assist (Magnetism + Slowdown)</label>
-      <label style="margin:0;">Assist Strength: <input type="range" id="assistStrength" min="0" max="1" step="0.1" value="0.5" style="width:120px;" /></label>
-      <button class="action-btn pink" onclick="resetAimTrainer()">Reset Score</button>
-      <span class="badge ok">Use Left Stick to Aim • Press R2 / A / Space to Fire</span>
+<!-- TAB 3: BUTTONS, M-KEY & REACTION -->
+<div id="t-buttons" class="panel">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><span class="card-title">Buttons, Paddles & M-Key Test</span><span class="card-hint">Press any button or keyboard 'M'</span></div>
+      <div id="buttonMatrix" class="btn-matrix"></div>
+      <div style="margin-top:auto;padding-top:12px;">
+        <div class="stat-row"><span class="stat-label">M-Key / Macro Activity</span><span id="mKeyStatus" class="stat-val">Waiting (press M)</span></div>
+        <div class="stat-row"><span class="stat-label">Double-Tap / Chatter Gap</span><span id="mKeyInterval" class="stat-val">-- ms</span></div>
+      </div>
     </div>
-    <canvas id="aimCanvas" width="760" height="340"></canvas>
-    <div class="grid" style="margin-top:8px;">
-      <div class="metric-row"><span>Hits / Shots</span><span id="aimHits" class="val">0 / 0</span></div>
-      <div class="metric-row"><span>Aim Accuracy</span><span id="aimAcc" class="val">0.0%</span></div>
-      <div class="metric-row"><span>Target Tracking Lock %</span><span id="aimTrack" class="val">0.0%</span></div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">Missile-Lock Reaction Test</span><span class="card-hint">Measure input reflex</span></div>
+      <p class="card-hint" style="margin-top:0;">Press Start, wait until the box turns <strong>Red</strong>, then tap <strong>R2 / A / Space</strong>.</p>
+      <div id="reactBox" style="height:150px;border-radius:14px;background:#f1f5f9;border:2px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#475569;margin:8px 0 14px 0;">
+        Ready when you are
+      </div>
+      <button class="btn primary" onclick="startReactionTest()">⚡ Start Reaction Test</button>
+      <div style="margin-top:auto;">
+        <div class="stat-row"><span class="stat-label">Last Reaction</span><span id="lastReact" class="stat-val">-- ms</span></div>
+        <div class="stat-row"><span class="stat-label">Session Average</span><span id="avgReact" class="stat-val">-- ms</span></div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- TAB 5: FLIGHT ACCURACY GROUND -->
-<div id="tab-flight" class="panel">
-  <div class="card">
-    <h3>✈️ METALSTORM FLIGHT ACCURACY & RING COURSE</h3>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px;">
-      <button class="action-btn green" onclick="resetFlightTrainer()">Reset Course</button>
-      <span class="badge">Fly your jet through the cyan rings using Left Stick! Physics tuned to selected aircraft.</span>
+<!-- TAB 4: AIM & ASSIST TRAINER -->
+<div id="t-aim" class="panel">
+  <div class="card" style="height:100%;">
+    <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+      <div>
+        <span class="card-title">Metalstorm Aim & Assist Trainer</span>
+        <span class="card-hint" style="margin-left:8px;">Left Stick to aim • R2 / A / Space to fire</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" id="aimAssistToggle" checked /> Aim Assist
+        </label>
+        <input type="range" id="assistStrength" min="0" max="1" step="0.1" value="0.5" style="width:90px;margin:0;" title="Assist Strength" />
+        <button class="btn" onclick="resetAim()">Reset</button>
+      </div>
     </div>
-    <canvas id="flightCanvas" width="760" height="340"></canvas>
-    <div class="grid" style="margin-top:8px;">
-      <div class="metric-row"><span>Rings Cleared / Total</span><span id="flightRings" class="val">0 / 0</span></div>
-      <div class="metric-row"><span>Flight Accuracy</span><span id="flightAcc" class="val">0.0%</span></div>
-      <div class="metric-row"><span>Stick Smoothness Score</span><span id="flightSmooth" class="val">100%</span></div>
+    <canvas id="aimCanvas" width="880" height="310" style="width:100%;height:310px;"></canvas>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+      <div class="stat-row"><span class="stat-label">Hits / Shots</span><span id="aimHits" class="stat-val">0 / 0</span></div>
+      <div class="stat-row"><span class="stat-label">Shot Accuracy</span><span id="aimAcc" class="stat-val">0.0%</span></div>
+      <div class="stat-row"><span class="stat-label">Target Lock-On</span><span id="aimTrack" class="stat-val">0.0%</span></div>
     </div>
   </div>
 </div>
 
-<div class="card" style="margin-top:12px;">
-  <h3>📤 TELEMETRY SNAPSHOT (Paste below in Streamlit for AI Coach & Google Drive Save)</h3>
-  <textarea id="snapshotBox" readonly placeholder="Click 'Copy Telemetry JSON' at the top after testing your controller..."></textarea>
+<!-- TAB 5: FLIGHT ACCURACY -->
+<div id="t-flight" class="panel">
+  <div class="card" style="height:100%;">
+    <div class="card-head">
+      <div>
+        <span class="card-title">Flight Accuracy Ring Course</span>
+        <span class="card-hint" style="margin-left:8px;">Steer your jet through the blue rings with Left Stick</span>
+      </div>
+      <button class="btn" onclick="resetFlight()">Reset Course</button>
+    </div>
+    <canvas id="flightCanvas" width="880" height="310" style="width:100%;height:310px;"></canvas>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px;">
+      <div class="stat-row"><span class="stat-label">Rings Cleared</span><span id="flightRings" class="stat-val">0 / 0</span></div>
+      <div class="stat-row"><span class="stat-label">Flight Accuracy</span><span id="flightAcc" class="stat-val">0.0%</span></div>
+      <div class="stat-row"><span class="stat-label">Stick Smoothness</span><span id="flightSmooth" class="stat-val">100%</span></div>
+    </div>
+  </div>
 </div>
+
+<div id="toast" class="toast">Copied! Switch to the "AI Coach & Tuning" tab and paste.</div>
 
 <script>
 const AIRCRAFT = __AIRCRAFT_JSON__;
-document.getElementById("jetName").textContent = AIRCRAFT.name + " (" + AIRCRAFT.role + ")";
+document.getElementById("jetName").textContent = AIRCRAFT.name;
 document.getElementById("deadzoneSlider").value = AIRCRAFT.recommended_deadzone;
 document.getElementById("sensSlider").value = AIRCRAFT.recommended_sensitivity;
 document.getElementById("dzLabel").textContent = AIRCRAFT.recommended_deadzone.toFixed(2);
 document.getElementById("sensLabel").textContent = AIRCRAFT.recommended_sensitivity.toFixed(2);
 
-function openTab(id, btn) {
+function switchTab(id, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
 }
 
-// Stick trails & circularity sectors (36 sectors = 10 deg each)
 let lsTrail = [], rsTrail = [];
-let lsSectors = new Array(36).fill(0), rsSectors = new Array(36).fill(0);
-let lsDriftMax = 0, rsDriftMax = 0;
+let lsSec = new Array(36).fill(0), rsSec = new Array(36).fill(0);
+let lsDrift = 0, rsDrift = 0;
 
-function resetStickStats() {
-  lsTrail = []; rsTrail = [];
-  lsSectors.fill(0); rsSectors.fill(0);
-  lsDriftMax = 0; rsDriftMax = 0;
+function resetSticks() {
+  lsTrail = []; rsTrail = []; lsSec.fill(0); rsSec.fill(0); lsDrift = 0; rsDrift = 0;
+}
+function calcCirc(sec) {
+  const filled = sec.filter(r => r > 0.7);
+  if (filled.length < 8) return null;
+  return (filled.reduce((a, r) => a + Math.abs(r - 1.0), 0) / filled.length) * 100;
 }
 
-function calcCircularityError(sectors) {
-  const filled = sectors.filter(r => r > 0.7);
-  if (filled.length < 8) return 0;
-  const errSum = filled.reduce((acc, r) => acc + Math.abs(r - 1.0), 0);
-  return (errSum / filled.length) * 100;
-}
+let lastTs = 0, intervals = [], currentHz = 0, currentJitter = 0;
+let lastM = 0, mHits = 0, mGap = 0;
 
-// Polling tracker
-let lastTimestamp = 0;
-let intervals = [];
-let currentHz = 0, currentJitter = 0;
-
-// M-key detector
-let lastMTime = 0, mKeyHits = 0, lastMInterval = 0;
 window.addEventListener("keydown", (e) => {
   if (e.key.toLowerCase() === "m") {
     const now = performance.now();
-    mKeyHits++;
-    if (lastMTime > 0) lastMInterval = Math.round(now - lastMTime);
-    lastMTime = now;
-    document.getElementById("mKeyStatus").textContent = `M-Key Active (${mKeyHits} presses)`;
-    document.getElementById("mKeyInterval").textContent = lastMInterval ? `${lastMInterval} ms` : "-- ms";
+    mHits++;
+    if (lastM > 0) mGap = Math.round(now - lastM);
+    lastM = now;
+    document.getElementById("mKeyStatus").textContent = `${mHits} presses detected`;
+    document.getElementById("mKeyInterval").textContent = mGap ? `${mGap} ms` : "-- ms";
   }
-  if (e.code === "Space") {
-    handleFireAction();
-    handleReactionInput();
-  }
+  if (e.code === "Space") { handleFire(); handleReaction(); }
 });
 
-// Curves
 const dzSlider = document.getElementById("deadzoneSlider");
 const sensSlider = document.getElementById("sensSlider");
 dzSlider.oninput = () => document.getElementById("dzLabel").textContent = parseFloat(dzSlider.value).toFixed(2);
 sensSlider.oninput = () => document.getElementById("sensLabel").textContent = parseFloat(sensSlider.value).toFixed(2);
 
 function applyCurve(val) {
-  const dz = parseFloat(dzSlider.value);
-  const sens = parseFloat(sensSlider.value);
+  const dz = parseFloat(dzSlider.value), sens = parseFloat(sensSlider.value);
   const type = document.getElementById("curveType").value;
-  const sign = Math.sign(val);
   let mag = Math.abs(val);
   if (mag < dz) return 0;
   mag = (mag - dz) / (1 - dz);
   let out = mag;
   if (type === "exponential") out = Math.pow(mag, 1.8);
-  else if (type === "scurve") out = mag < 0.5 ? 2 * mag * mag : 1 - Math.pow(-2 * mag + 2, 2) / 2;
-  else if (type === "dynamic") out = 0.65 * Math.pow(mag, 2.2) + 0.35 * mag;
-  return Math.max(-1, Math.min(1, sign * out * sens));
+  else if (type === "scurve") out = mag < 0.5 ? 2*mag*mag : 1 - Math.pow(-2*mag+2, 2)/2;
+  else if (type === "dynamic") out = 0.65*Math.pow(mag, 2.2) + 0.35*mag;
+  return Math.max(-1, Math.min(1, Math.sign(val) * out * sens));
 }
 
-// Vibration
-function getActiveGamepad() {
+function getGP() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const g of gps) if (g && g.connected) return g;
   return null;
 }
-function triggerRumble(strong, weak, duration) {
-  const gp = getActiveGamepad();
-  const status = document.getElementById("rumbleStatus");
-  if (!gp || !gp.vibrationActuator) {
-    status.textContent = "No haptics-capable controller detected in this browser.";
-    return;
-  }
-  gp.vibrationActuator.playEffect("dual-rumble", {
-    startDelay: 0, duration, weakMagnitude: weak, strongMagnitude: strong
-  }).then(() => {
-    status.textContent = `Triggered rumble: Strong=${strong}, Weak=${weak} (${duration}ms)`;
-  }).catch(() => {
-    status.textContent = "Rumble not supported by this controller/browser.";
-  });
-}
-function triggerBurst() {
-  for (let i = 0; i < 4; i++) setTimeout(() => triggerRumble(0.8, 0.9, 90), i * 150);
-}
 
-// Gyro
+function triggerRumble(strong, weak, duration) {
+  const gp = getGP(), st = document.getElementById("rumbleStatus");
+  if (!gp || !gp.vibrationActuator) { st.textContent = "Connect a controller with haptics in Chrome/Edge."; return; }
+  gp.vibrationActuator.playEffect("dual-rumble", { startDelay: 0, duration, weakMagnitude: weak, strongMagnitude: strong })
+    .then(() => st.textContent = `Played effect (${duration} ms)`)
+    .catch(() => st.textContent = "Haptics not supported on this device.");
+}
+function triggerBurst() { for (let i = 0; i < 4; i++) setTimeout(() => triggerRumble(0.8, 0.9, 85), i * 140); }
+
 function enableGyro() {
   if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
-    DeviceOrientationEvent.requestPermission().then(res => {
-      if (res === "granted") window.addEventListener("deviceorientation", onGyro);
-    });
-  } else {
-    window.addEventListener("deviceorientation", onGyro);
-  }
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === "granted") window.addEventListener("deviceorientation", onGyro); });
+  } else { window.addEventListener("deviceorientation", onGyro); }
 }
 function onGyro(e) {
   document.getElementById("gyroA").textContent = (e.alpha || 0).toFixed(1) + "°";
@@ -351,302 +391,248 @@ function onGyro(e) {
   document.getElementById("gyroG").textContent = (e.gamma || 0).toFixed(1) + "°";
 }
 
-// Reaction Test
-let reactState = "idle", reactStart = 0, reactTimeout = null, reactTimes = [];
+let reactState = "idle", reactStart = 0, reactTimer = null, reactTimes = [];
 function startReactionTest() {
-  clearTimeout(reactTimeout);
-  reactState = "waiting";
+  clearTimeout(reactTimer); reactState = "wait";
   const box = document.getElementById("reactBox");
-  box.style.background = "#3d2c00";
-  box.textContent = "WAIT FOR MISSILE LOCK...";
-  reactTimeout = setTimeout(() => {
-    reactState = "go";
-    reactStart = performance.now();
-    box.style.background = "#d50032";
-    box.textContent = "🚨 LOCK! PRESS R2 / A / SPACE!";
-  }, 1200 + Math.random() * 2500);
+  box.style.background = "#fffbeb"; box.style.borderColor = "#f59e0b"; box.style.color = "#b45309";
+  box.textContent = "Wait for red signal...";
+  reactTimer = setTimeout(() => {
+    reactState = "go"; reactStart = performance.now();
+    box.style.background = "#ffe4e6"; box.style.borderColor = "#e11d48"; box.style.color = "#be123c";
+    box.textContent = "🚨 FIRE NOW! (R2 / A / Space)";
+  }, 1200 + Math.random() * 2400);
 }
-function handleReactionInput() {
+function handleReaction() {
   if (reactState !== "go") return;
   const ms = Math.round(performance.now() - reactStart);
-  reactTimes.push(ms);
-  reactState = "idle";
+  reactTimes.push(ms); reactState = "idle";
   const box = document.getElementById("reactBox");
-  box.style.background = "#003d1f";
-  box.textContent = `LOCK BROKEN: ${ms} ms!`;
+  box.style.background = "#ecfdf5"; box.style.borderColor = "#10b981"; box.style.color = "#047857";
+  box.textContent = `Nice reflex: ${ms} ms`;
   document.getElementById("lastReact").textContent = `${ms} ms`;
   const avg = Math.round(reactTimes.reduce((a,b)=>a+b,0)/reactTimes.length);
-  document.getElementById("avgReact").textContent = `${avg} ms (${reactTimes.length} runs)`;
+  document.getElementById("avgReact").textContent = `${avg} ms (${reactTimes.length} tries)`;
 }
 
-// Aim Trainer State
-let reticle = { x: 380, y: 170 };
-let target = { x: 200, y: 140, vx: 2.3, vy: 1.7, r: 22 };
-let shots = 0, hits = 0, trackFrames = 0, lockFrames = 0, prevFire = false;
-function resetAimTrainer() { shots = 0; hits = 0; trackFrames = 0; lockFrames = 0; }
-function handleFireAction() {
-  if (!document.getElementById("tab-aim").classList.contains("active")) return;
+let reticle = { x: 440, y: 155 }, target = { x: 240, y: 120, vx: 2.4, vy: 1.8, r: 22 };
+let shots = 0, hits = 0, tFrames = 0, lFrames = 0, prevFire = false;
+function resetAim() { shots = 0; hits = 0; tFrames = 0; lFrames = 0; }
+function handleFire() {
+  if (!document.getElementById("t-aim").classList.contains("active")) return;
   shots++;
-  const d = Math.hypot(reticle.x - target.x, reticle.y - target.y);
-  if (d <= target.r + 14) {
-    hits++;
-    triggerRumble(0.5, 0.8, 100);
-    target.x = 60 + Math.random() * 640;
-    target.y = 50 + Math.random() * 240;
+  if (Math.hypot(reticle.x - target.x, reticle.y - target.y) <= target.r + 14) {
+    hits++; triggerRumble(0.4, 0.7, 90);
+    target.x = 70 + Math.random() * 740; target.y = 50 + Math.random() * 210;
   }
 }
 
-// Flight Accuracy Ground State
-let jet = { x: 380, y: 170 };
-let ring = { x: 380, y: 170, r: 10, maxR: 95 };
-let ringsCleared = 0, ringsTotal = 0, prevLX = 0, prevLY = 0, jitterSum = 0, flightFrames = 0;
-function resetFlightTrainer() { ringsCleared = 0; ringsTotal = 0; jitterSum = 0; flightFrames = 0; }
+let jet = { x: 440, y: 155 }, ring = { x: 440, y: 155, r: 10, maxR: 92 };
+let rCleared = 0, rTotal = 0, pLX = 0, pLY = 0, jSum = 0, fFrames = 0;
+function resetFlight() { rCleared = 0; rTotal = 0; jSum = 0; fFrames = 0; }
 
-// Drawing helpers
-function drawStick(canvasId, x, y, trail) {
-  const c = document.getElementById(canvasId), ctx = c.getContext("2d");
+function drawStick(id, x, y, trail) {
+  const c = document.getElementById(id), ctx = c.getContext("2d");
   const w = c.width, h = c.height, cx = w/2, cy = h/2, rad = w*0.42;
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = "#1e3557"; ctx.lineWidth = 2;
+  ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "#e2e8f0";
   ctx.beginPath(); ctx.moveTo(cx-rad, cy); ctx.lineTo(cx+rad, cy); ctx.moveTo(cx, cy-rad); ctx.lineTo(cx, cy+rad); ctx.stroke();
-
   if (trail.length > 1) {
-    ctx.strokeStyle = "rgba(0,245,255,0.65)"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(37, 99, 235, 0.45)"; ctx.lineWidth = 2;
     ctx.beginPath();
-    trail.forEach((pt, idx) => {
-      const px = cx + pt.x * rad, py = cy + pt.y * rad;
-      if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    });
+    trail.forEach((p, i) => i === 0 ? ctx.moveTo(cx+p.x*rad, cy+p.y*rad) : ctx.lineTo(cx+p.x*rad, cy+p.y*rad));
     ctx.stroke();
   }
-  const px = cx + x * rad, py = cy + y * rad;
-  ctx.fillStyle = "#ff2e97";
-  ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#2563eb";
+  ctx.beginPath(); ctx.arc(cx+x*rad, cy+y*rad, 6.5, 0, Math.PI*2); ctx.fill();
 }
 
 function drawCurve(rawX) {
   const c = document.getElementById("curveCanvas"), ctx = c.getContext("2d");
   const w = c.width, h = c.height;
   ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = "#1e3557"; ctx.strokeRect(20, 15, w-40, h-30);
-  ctx.strokeStyle = "#00f5ff"; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "#e2e8f0"; ctx.strokeRect(16, 12, w-32, h-24);
+  ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.5;
   ctx.beginPath();
   for (let i = 0; i <= 100; i++) {
-    const inp = i / 100;
-    const out = applyCurve(inp);
-    const px = 20 + inp * (w - 40);
-    const py = (h - 15) - out * (h - 30);
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    const inp = i/100, out = applyCurve(inp);
+    const px = 16 + inp*(w-32), py = (h-12) - out*(h-24);
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
   }
   ctx.stroke();
-  const mag = Math.abs(rawX), out = applyCurve(mag);
-  ctx.fillStyle = "#ffb800";
-  ctx.beginPath();
-  ctx.arc(20 + mag*(w-40), (h-15) - out*(h-30), 6, 0, Math.PI*2);
-  ctx.fill();
+  const m = Math.abs(rawX), o = applyCurve(m);
+  ctx.fillStyle = "#059669";
+  ctx.beginPath(); ctx.arc(16+m*(w-32), (h-12)-o*(h-24), 5.5, 0, Math.PI*2); ctx.fill();
 }
 
-function drawPollGraph() {
+function drawPoll() {
   const c = document.getElementById("pollCanvas"), ctx = c.getContext("2d");
-  const w = c.width, h = c.height;
-  ctx.clearRect(0, 0, w, h);
+  ctx.clearRect(0, 0, c.width, c.height);
   if (intervals.length < 2) return;
-  ctx.strokeStyle = "#00ff88"; ctx.lineWidth = 2;
+  ctx.strokeStyle = "#059669"; ctx.lineWidth = 2;
   ctx.beginPath();
   intervals.forEach((ms, i) => {
-    const px = (i / 60) * w;
-    const py = h - Math.min(h - 6, (ms / 25) * h);
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    const px = (i/60)*c.width, py = c.height - Math.min(c.height-8, (ms/25)*c.height);
+    i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
   });
   ctx.stroke();
 }
 
-const BTN_NAMES = ["A/Cross","B/Circle","X/Sq","Y/Tri","L1/LB","R1/RB","L2/LT","R2/RT","Share","Options","L3","R3","Up","Down","Left","Right","Home","M1","M2","M3","M4"];
+const KEYS = ["A/✕","B/○","X/□","Y/△","L1","R1","L2","R2","Share","Opt","L3","R3","Up","Down","Left","Right","Home","M1","M2","M3","M4"];
 
 function loop() {
-  const gp = getActiveGamepad();
-  let lx = 0, ly = 0, rx = 0, ry = 0, l2 = 0, r2 = 0;
-
+  const gp = getGP();
+  let lx=0, ly=0, rx=0, ry=0, l2=0, r2=0;
   if (gp) {
     document.getElementById("gpName").textContent = gp.id;
-    const badge = document.getElementById("statusBadge");
-    badge.textContent = "CONNECTED"; badge.className = "badge ok";
+    document.getElementById("connDot").classList.add("connected");
 
-    if (gp.timestamp !== lastTimestamp && lastTimestamp > 0) {
-      const dt = gp.timestamp - lastTimestamp;
+    if (gp.timestamp !== lastTs && lastTs > 0) {
+      const dt = gp.timestamp - lastTs;
       if (dt > 0.2 && dt < 100) {
-        intervals.push(dt);
-        if (intervals.length > 60) intervals.shift();
-        const avgMs = intervals.reduce((a,b)=>a+b,0) / intervals.length;
-        currentHz = Math.round(1000 / avgMs);
+        intervals.push(dt); if (intervals.length > 60) intervals.shift();
+        const avg = intervals.reduce((a,b)=>a+b,0)/intervals.length;
+        currentHz = Math.round(1000/avg);
         currentJitter = Math.max(...intervals) - Math.min(...intervals);
-        document.getElementById("pollBadge").textContent = `${currentHz} Hz (${avgMs.toFixed(1)} ms)`;
-        document.getElementById("pollDetail").textContent = `${currentHz} Hz`;
+        document.getElementById("pollPill").textContent = `${currentHz} Hz`;
+        document.getElementById("pollDetail").textContent = `${currentHz} Hz (${avg.toFixed(1)} ms)`;
         document.getElementById("jitterDetail").textContent = `${currentJitter.toFixed(2)} ms`;
       }
     }
-    lastTimestamp = gp.timestamp;
+    lastTs = gp.timestamp;
 
-    lx = gp.axes[0] || 0; ly = gp.axes[1] || 0;
-    rx = gp.axes[2] || 0; ry = gp.axes[3] || 0;
-    l2 = gp.buttons[6] ? gp.buttons[6].value : 0;
-    r2 = gp.buttons[7] ? gp.buttons[7].value : 0;
+    lx = gp.axes[0]||0; ly = gp.axes[1]||0; rx = gp.axes[2]||0; ry = gp.axes[3]||0;
+    l2 = gp.buttons[6] ? gp.buttons[6].value : 0; r2 = gp.buttons[7] ? gp.buttons[7].value : 0;
 
-    // Circularity & Drift
-    const lMag = Math.hypot(lx, ly), rMag = Math.hypot(rx, ry);
-    if (lMag < 0.15) lsDriftMax = Math.max(lsDriftMax, lMag);
-    if (rMag < 0.15) rsDriftMax = Math.max(rsDriftMax, rMag);
-    const lSec = Math.floor(((Math.atan2(ly, lx) + Math.PI) / (2 * Math.PI)) * 36) % 36;
-    const rSec = Math.floor(((Math.atan2(ry, rx) + Math.PI) / (2 * Math.PI)) * 36) % 36;
-    lsSectors[lSec] = Math.max(lsSectors[lSec], lMag);
-    rsSectors[rSec] = Math.max(rsSectors[rSec], rMag);
+    const lM = Math.hypot(lx, ly), rM = Math.hypot(rx, ry);
+    if (lM < 0.15) lsDrift = Math.max(lsDrift, lM);
+    if (rM < 0.15) rsDrift = Math.max(rsDrift, rM);
+    lsSec[Math.floor(((Math.atan2(ly,lx)+Math.PI)/(2*Math.PI))*36)%36] = Math.max(lsSec[Math.floor(((Math.atan2(ly,lx)+Math.PI)/(2*Math.PI))*36)%36], lM);
+    rsSec[Math.floor(((Math.atan2(ry,rx)+Math.PI)/(2*Math.PI))*36)%36] = Math.max(rsSec[Math.floor(((Math.atan2(ry,rx)+Math.PI)/(2*Math.PI))*36)%36], rM);
 
-    lsTrail.push({x: lx, y: ly}); if (lsTrail.length > 180) lsTrail.shift();
-    rsTrail.push({x: rx, y: ry}); if (rsTrail.length > 180) rsTrail.shift();
+    lsTrail.push({x:lx,y:ly}); if (lsTrail.length>150) lsTrail.shift();
+    rsTrail.push({x:rx,y:ry}); if (rsTrail.length>150) rsTrail.shift();
 
-    document.getElementById("lsXY").textContent = `${lx.toFixed(3)} / ${ly.toFixed(3)}`;
-    document.getElementById("rsXY").textContent = `${rx.toFixed(3)} / ${ry.toFixed(3)}`;
-    document.getElementById("lsDrift").textContent = lsDriftMax.toFixed(4);
-    document.getElementById("rsDrift").textContent = rsDriftMax.toFixed(4);
-    document.getElementById("lsCircErr").textContent = calcCircularityError(lsSectors).toFixed(2) + "%";
-    document.getElementById("rsCircErr").textContent = calcCircularityError(rsSectors).toFixed(2) + "%";
+    document.getElementById("lsXY").textContent = `${lx.toFixed(2)} / ${ly.toFixed(2)}`;
+    document.getElementById("rsXY").textContent = `${rx.toFixed(2)} / ${ry.toFixed(2)}`;
+    document.getElementById("lsDrift").textContent = lsDrift < 0.04 ? `${lsDrift.toFixed(3)} (Clean)` : `${lsDrift.toFixed(3)} (Drift)`;
+    document.getElementById("rsDrift").textContent = rsDrift < 0.04 ? `${rsDrift.toFixed(3)} (Clean)` : `${rsDrift.toFixed(3)} (Drift)`;
 
-    document.getElementById("l2Val").textContent = (l2 * 100).toFixed(1) + "%";
-    document.getElementById("r2Val").textContent = (r2 * 100).toFixed(1) + "%";
-    document.getElementById("l2Bar").style.width = (l2 * 100) + "%";
-    document.getElementById("r2Bar").style.width = (r2 * 100) + "%";
+    const lc = calcCirc(lsSec), rc = calcCirc(rsSec);
+    if (lc !== null) document.getElementById("lsCirc").textContent = `${lc.toFixed(1)}%`;
+    if (rc !== null) document.getElementById("rsCirc").textContent = `${rc.toFixed(1)}%`;
 
-    // Button Matrix
-    const matrix = document.getElementById("buttonMatrix");
-    if (matrix.children.length !== gp.buttons.length) {
-      matrix.innerHTML = "";
-      gp.buttons.forEach((_, idx) => {
-        const div = document.createElement("div");
-        div.className = "gp-btn";
-        div.textContent = BTN_NAMES[idx] || ("B" + idx);
-        matrix.appendChild(div);
+    const hp = document.getElementById("healthPill");
+    if (lsDrift < 0.05 && (lc === null || lc < 10)) { hp.textContent = "Health: Excellent"; hp.className = "pill ok"; }
+    else { hp.textContent = "Check Deadzone"; hp.className = "pill warn"; }
+
+    document.getElementById("l2Val").textContent = Math.round(l2*100) + "%";
+    document.getElementById("r2Val").textContent = Math.round(r2*100) + "%";
+    document.getElementById("l2Bar").style.width = (l2*100) + "%";
+    document.getElementById("r2Bar").style.width = (r2*100) + "%";
+
+    const mat = document.getElementById("buttonMatrix");
+    if (mat.children.length !== gp.buttons.length) {
+      mat.innerHTML = "";
+      gp.buttons.forEach((_, i) => {
+        const d = document.createElement("div"); d.className = "gp-key"; d.textContent = KEYS[i] || ("B"+i); mat.appendChild(d);
       });
     }
-    gp.buttons.forEach((b, idx) => {
-      matrix.children[idx].classList.toggle("pressed", b.pressed);
-    });
+    gp.buttons.forEach((b, i) => mat.children[i].classList.toggle("pressed", b.pressed));
 
-    // Fire / Reaction trigger from R2 or A button
-    const fireNow = (r2 > 0.5) || (gp.buttons[0] && gp.buttons[0].pressed);
-    if (fireNow && !prevFire) {
-      handleFireAction();
-      handleReactionInput();
-    }
-    prevFire = fireNow;
+    const fire = (r2 > 0.5) || (gp.buttons[0] && gp.buttons[0].pressed);
+    if (fire && !prevFire) { handleFire(); handleReaction(); }
+    prevFire = fire;
   }
 
   drawStick("lsCanvas", lx, ly, lsTrail);
   drawStick("rsCanvas", rx, ry, rsTrail);
-  drawPollGraph();
+  drawPoll();
   drawCurve(lx);
 
-  // Aim Trainer Loop
-  const aimC = document.getElementById("aimCanvas"), actx = aimC.getContext("2d");
-  actx.clearRect(0, 0, aimC.width, aimC.height);
+  // Aim Trainer
+  const ac = document.getElementById("aimCanvas"), actx = ac.getContext("2d");
+  actx.clearRect(0, 0, ac.width, ac.height);
   target.x += target.vx; target.y += target.vy;
-  if (target.x < 40 || target.x > aimC.width - 40) target.vx *= -1;
-  if (target.y < 40 || target.y > aimC.height - 40) target.vy *= -1;
-
-  let moveX = applyCurve(lx) * 7 * AIRCRAFT.roll_speed;
-  let moveY = applyCurve(ly) * 7 * AIRCRAFT.roll_speed;
-  const distToTarget = Math.hypot(reticle.x - target.x, reticle.y - target.y);
-
-  if (document.getElementById("aimAssistToggle").checked && distToTarget < 75) {
-    const str = parseFloat(document.getElementById("assistStrength").value);
-    moveX *= (1 - 0.5 * str);
-    moveY *= (1 - 0.5 * str);
-    reticle.x += (target.x - reticle.x) * 0.06 * str;
-    reticle.y += (target.y - reticle.y) * 0.06 * str;
+  if (target.x < 40 || target.x > ac.width-40) target.vx *= -1;
+  if (target.y < 40 || target.y > ac.height-40) target.vy *= -1;
+  let mx = applyCurve(lx)*7*AIRCRAFT.roll_speed, my = applyCurve(ly)*7*AIRCRAFT.roll_speed;
+  const dist = Math.hypot(reticle.x - target.x, reticle.y - target.y);
+  if (document.getElementById("aimAssistToggle").checked && dist < 75) {
+    const s = parseFloat(document.getElementById("assistStrength").value);
+    mx *= (1 - 0.5*s); my *= (1 - 0.5*s);
+    reticle.x += (target.x - reticle.x)*0.06*s; reticle.y += (target.y - reticle.y)*0.06*s;
   }
-  reticle.x = Math.max(15, Math.min(aimC.width - 15, reticle.x + moveX));
-  reticle.y = Math.max(15, Math.min(aimC.height - 15, reticle.y + moveY));
+  reticle.x = Math.max(20, Math.min(ac.width-20, reticle.x+mx));
+  reticle.y = Math.max(20, Math.min(ac.height-20, reticle.y+my));
+  if (document.getElementById("t-aim").classList.contains("active")) { tFrames++; if (dist < target.r+18) lFrames++; }
 
-  if (document.getElementById("tab-aim").classList.contains("active")) {
-    trackFrames++;
-    if (distToTarget < target.r + 18) lockFrames++;
-  }
-
-  // Draw enemy jet target
-  actx.strokeStyle = "#ff2e97"; actx.lineWidth = 2.5;
-  actx.beginPath(); actx.arc(target.x, target.y, target.r, 0, Math.PI*2); actx.stroke();
-  actx.fillStyle = "#ff2e97"; actx.fillText("BOGEY", target.x - 18, target.y - 28);
-  // Draw player reticle
-  actx.strokeStyle = distToTarget < target.r + 14 ? "#00ff88" : "#00f5ff";
-  actx.lineWidth = 2;
-  actx.beginPath(); actx.arc(reticle.x, reticle.y, 16, 0, Math.PI*2); actx.stroke();
-  actx.beginPath(); actx.moveTo(reticle.x-24, reticle.y); actx.lineTo(reticle.x+24, reticle.y);
-  actx.moveTo(reticle.x, reticle.y-24); actx.lineTo(reticle.x, reticle.y+24); actx.stroke();
+  actx.fillStyle = "rgba(225,29,72,0.12)"; actx.strokeStyle = "#e11d48"; actx.lineWidth = 2.5;
+  actx.beginPath(); actx.arc(target.x, target.y, target.r, 0, Math.PI*2); actx.fill(); actx.stroke();
+  actx.strokeStyle = dist < target.r+14 ? "#059669" : "#2563eb"; actx.lineWidth = 2;
+  actx.beginPath(); actx.arc(reticle.x, reticle.y, 15, 0, Math.PI*2); actx.stroke();
+  actx.beginPath(); actx.moveTo(reticle.x-22, reticle.y); actx.lineTo(reticle.x+22, reticle.y);
+  actx.moveTo(reticle.x, reticle.y-22); actx.lineTo(reticle.x, reticle.y+22); actx.stroke();
 
   document.getElementById("aimHits").textContent = `${hits} / ${shots}`;
-  document.getElementById("aimAcc").textContent = shots ? ((hits/shots)*100).toFixed(1) + "%" : "0.0%";
-  document.getElementById("aimTrack").textContent = trackFrames ? ((lockFrames/trackFrames)*100).toFixed(1) + "%" : "0.0%";
+  document.getElementById("aimAcc").textContent = shots ? ((hits/shots)*100).toFixed(1)+"%" : "0.0%";
+  document.getElementById("aimTrack").textContent = tFrames ? ((lFrames/tFrames)*100).toFixed(1)+"%" : "0.0%";
 
-  // Flight Accuracy Ground Loop
-  const flC = document.getElementById("flightCanvas"), fctx = flC.getContext("2d");
-  fctx.clearRect(0, 0, flC.width, flC.height);
-  jet.x = Math.max(30, Math.min(flC.width - 30, jet.x + applyCurve(lx) * 6 * AIRCRAFT.roll_speed));
-  jet.y = Math.max(30, Math.min(flC.height - 30, jet.y + applyCurve(ly) * 6 * AIRCRAFT.roll_speed));
-
-  if (document.getElementById("tab-flight").classList.contains("active")) {
-    ring.r += 1.3;
-    flightFrames++;
-    jitterSum += Math.hypot(lx - prevLX, ly - prevLY);
-    prevLX = lx; prevLY = ly;
+  // Flight Ground
+  const fc = document.getElementById("flightCanvas"), fctx = fc.getContext("2d");
+  fctx.clearRect(0, 0, fc.width, fc.height);
+  jet.x = Math.max(30, Math.min(fc.width-30, jet.x + applyCurve(lx)*6*AIRCRAFT.roll_speed));
+  jet.y = Math.max(30, Math.min(fc.height-30, jet.y + applyCurve(ly)*6*AIRCRAFT.roll_speed));
+  if (document.getElementById("t-flight").classList.contains("active")) {
+    ring.r += 1.25; fFrames++; jSum += Math.hypot(lx-pLX, ly-pLY); pLX = lx; pLY = ly;
     if (ring.r >= ring.maxR) {
-      ringsTotal++;
-      if (Math.hypot(jet.x - ring.x, jet.y - ring.y) < 55) ringsCleared++;
-      ring.x = 120 + Math.random() * (flC.width - 240);
-      ring.y = 70 + Math.random() * (flC.height - 140);
-      ring.r = 12;
+      rTotal++; if (Math.hypot(jet.x-ring.x, jet.y-ring.y) < 55) rCleared++;
+      ring.x = 120 + Math.random()*(fc.width-240); ring.y = 60 + Math.random()*(fc.height-120); ring.r = 12;
     }
   }
-  fctx.strokeStyle = "#00f5ff"; fctx.lineWidth = 3;
+  fctx.strokeStyle = "#2563eb"; fctx.lineWidth = 3;
   fctx.beginPath(); fctx.arc(ring.x, ring.y, ring.r, 0, Math.PI*2); fctx.stroke();
-  // Draw player jet chevron
-  fctx.fillStyle = "#ffb800";
-  fctx.beginPath();
-  fctx.moveTo(jet.x, jet.y - 14); fctx.lineTo(jet.x - 14, jet.y + 12); fctx.lineTo(jet.x + 14, jet.y + 12);
-  fctx.closePath(); fctx.fill();
+  fctx.fillStyle = "#0f172a";
+  fctx.beginPath(); fctx.moveTo(jet.x, jet.y-13); fctx.lineTo(jet.x-13, jet.y+11); fctx.lineTo(jet.x+13, jet.y+11); fctx.closePath(); fctx.fill();
 
-  const smoothScore = Math.max(0, 100 - (flightFrames ? (jitterSum / flightFrames) * 180 : 0));
-  document.getElementById("flightRings").textContent = `${ringsCleared} / ${ringsTotal}`;
-  document.getElementById("flightAcc").textContent = ringsTotal ? ((ringsCleared/ringsTotal)*100).toFixed(1) + "%" : "0.0%";
-  document.getElementById("flightSmooth").textContent = smoothScore.toFixed(1) + "%";
+  const smooth = Math.max(0, 100 - (fFrames ? (jSum/fFrames)*180 : 0));
+  document.getElementById("flightRings").textContent = `${rCleared} / ${rTotal}`;
+  document.getElementById("flightAcc").textContent = rTotal ? ((rCleared/rTotal)*100).toFixed(1)+"%" : "0.0%";
+  document.getElementById("flightSmooth").textContent = smooth.toFixed(1)+"%";
 
   requestAnimationFrame(loop);
 }
 
-function exportSnapshot() {
-  const gp = getActiveGamepad();
-  const avgReact = reactTimes.length ? Math.round(reactTimes.reduce((a,b)=>a+b,0)/reactTimes.length) : null;
+function copyTelemetry() {
+  const gp = getGP();
+  const lc = calcCirc(lsSec), rc = calcCirc(rsSec);
+  const avgR = reactTimes.length ? Math.round(reactTimes.reduce((a,b)=>a+b,0)/reactTimes.length) : null;
   const payload = {
     controller_name: gp ? gp.id : "Not Connected",
     aircraft: AIRCRAFT.name,
     polling_rate_hz: currentHz,
     jitter_ms: Number(currentJitter.toFixed(2)),
-    left_stick_drift: Number(lsDriftMax.toFixed(4)),
-    right_stick_drift: Number(rsDriftMax.toFixed(4)),
-    left_circularity_error_pct: Number(calcCircularityError(lsSectors).toFixed(2)),
-    right_circularity_error_pct: Number(calcCircularityError(rsSectors).toFixed(2)),
+    left_stick_drift: Number(lsDrift.toFixed(4)),
+    right_stick_drift: Number(rsDrift.toFixed(4)),
+    left_circularity_error_pct: lc ? Number(lc.toFixed(2)) : 0,
+    right_circularity_error_pct: rc ? Number(rc.toFixed(2)) : 0,
     curve_type: document.getElementById("curveType").value,
     deadzone: Number(dzSlider.value),
     sensitivity: Number(sensSlider.value),
-    m_key_presses: mKeyHits,
-    m_key_interval_ms: lastMInterval,
-    avg_reaction_time_ms: avgReact,
+    m_key_presses: mHits,
+    m_key_interval_ms: mGap,
+    avg_reaction_time_ms: avgR,
     aim_accuracy_pct: shots ? Number(((hits/shots)*100).toFixed(1)) : 0,
     aim_assist_enabled: document.getElementById("aimAssistToggle").checked,
-    flight_ring_accuracy_pct: ringsTotal ? Number(((ringsCleared/ringsTotal)*100).toFixed(1)) : 0
+    flight_ring_accuracy_pct: rTotal ? Number(((rCleared/rTotal)*100).toFixed(1)) : 0
   };
-  const jsonStr = JSON.stringify(payload, null, 2);
-  document.getElementById("snapshotBox").value = jsonStr;
-  navigator.clipboard?.writeText(jsonStr).catch(()=>{});
+  const str = JSON.stringify(payload, null, 2);
+  navigator.clipboard?.writeText(str).catch(()=>{});
+  const t = document.getElementById("toast");
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
 }
 
 loop();
